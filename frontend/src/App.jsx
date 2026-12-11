@@ -7,7 +7,7 @@ function App() {
 
   useEffect(() => {
     axios
-      .get("http://127.0.0.1:8000/")
+      .get(`${import.meta.env.VITE_API_URL}/`)
       .then((response) => {
         setMessage(response.data.message);
       })
