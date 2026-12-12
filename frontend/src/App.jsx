@@ -8,7 +8,11 @@ function App() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
+  const [crackImage, setCrackImage] = useState(null);
+  const [crackDescription, setCrackDescription] = useState("");
+  const [crackReport, setCrackReport] = useState(null);
+  const [crackLoading, setCrackLoading] = useState(false);
+  const [crackError, setCrackError] = useState("");
   const handleUpload = async () => {
     if (!image) {
       setError("Please select a construction-site image.");
@@ -36,6 +40,36 @@ function App() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCrackUpload = async () => {
+    if (!crackImage) {
+      setCrackError("Please select a crack image.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", crackImage);
+    formData.append("description", crackDescription);
+
+    setCrackLoading(true);
+    setCrackError("");
+    setCrackReport(null);
+
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/analyze-cracks`,
+        formData
+      );
+
+      setCrackReport(response.data);
+    } catch (err) {
+      setCrackError(
+        err.response?.data?.detail || "Crack analysis failed."
+      );
+    } finally {
+      setCrackLoading(false);
     }
   };
 
@@ -109,6 +143,79 @@ function App() {
           <p><strong>{report.disclaimer}</strong></p>
         </div>
       )}
+
+      <hr />
+
+      <h2>Structural Crack Detection</h2>
+
+      <p>Upload a crack image for AI-assisted analysis.</p>
+
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e) => setCrackImage(e.target.files[0])}
+      />
+
+      <br /><br />
+
+      <textarea
+        placeholder="Describe the visible crack..."
+        value={crackDescription}
+        onChange={(e) => setCrackDescription(e.target.value)}
+        rows="4"
+        cols="50"
+      />
+
+      <br /><br />
+
+      <button onClick={handleCrackUpload} disabled={crackLoading}>
+        {crackLoading ? "Analyzing..." : "Analyze Crack"}
+      </button>
+
+      {crackError && (
+        <p style={{ color: "red" }}>{crackError}</p>
+      )}
+
+      {crackReport && (
+        <div>
+          <h2>Crack Analysis Report</h2>
+
+          <p>Crack Type: {crackReport.crack_type}</p>
+          <p>Severity: {crackReport.severity}</p>
+
+          <h3>Probable Causes</h3>
+          <ul>
+            {crackReport.probable_causes.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Potential Risks</h3>
+          <ul>
+            {crackReport.potential_risks.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Recommended Repairs</h3>
+          <ul>
+            {crackReport.recommended_repairs.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Preventive Measures</h3>
+          <ul>
+            {crackReport.preventive_measures.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <p>{crackReport.analysis_note}</p>
+          <p><strong>{crackReport.disclaimer}</strong></p>
+        </div>
+      )}
+
     </div>
   );
 }
