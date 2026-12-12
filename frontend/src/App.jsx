@@ -27,6 +27,11 @@ function App() {
   const [planningLoading, setPlanningLoading] = useState(false);
   const [planningError, setPlanningError] = useState("");
 
+  // Architectural Image Generation states
+  const [architecturalImage, setArchitecturalImage] = useState("");
+  const [imageGenerationLoading, setImageGenerationLoading] = useState(false);
+  const [imageGenerationError, setImageGenerationError] = useState("");
+
   // Property Valuation states
   const [location, setLocation] = useState("Pune, Maharashtra");
   const [propertyType, setPropertyType] = useState("Residential");
@@ -108,8 +113,17 @@ function App() {
     const width = Number(plotWidth);
     const floorCount = Number(floors);
 
-    if (!length || !width || !floorCount || length <= 0 || width <= 0 || floorCount <= 0) {
-      setPlanningError("Please enter valid positive plot dimensions and floor count.");
+    if (
+      !length ||
+      !width ||
+      !floorCount ||
+      length <= 0 ||
+      width <= 0 ||
+      floorCount <= 0
+    ) {
+      setPlanningError(
+        "Please enter valid positive plot dimensions and floor count."
+      );
       return;
     }
 
@@ -123,6 +137,8 @@ function App() {
     setPlanningLoading(true);
     setPlanningError("");
     setPlanningReport(null);
+    setArchitecturalImage("");
+    setImageGenerationError("");
 
     try {
       const response = await axios.post(
@@ -139,10 +155,50 @@ function App() {
     }
   };
 
+  // Architectural Image Generation
+  const handleGenerateArchitecturalImage = async () => {
+    if (!planningReport?.visualization_prompt) {
+      setImageGenerationError(
+        "Please generate a project plan first."
+      );
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append(
+      "prompt",
+      planningReport.visualization_prompt
+    );
+
+    setImageGenerationLoading(true);
+    setImageGenerationError("");
+    setArchitecturalImage("");
+
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/generate-architectural-image`,
+        formData
+      );
+
+      setArchitecturalImage(
+        `data:${response.data.content_type};base64,${response.data.image_base64}`
+      );
+    } catch (err) {
+      setImageGenerationError(
+        err.response?.data?.detail ||
+        "Architectural image generation failed. Please try again."
+      );
+    } finally {
+      setImageGenerationLoading(false);
+    }
+  };
+
   // Property Valuation
   const handlePropertyValuation = async () => {
     if (!location.trim() || !area || Number(area) <= 0) {
-      setValuationError("Please enter a location and valid property area.");
+      setValuationError(
+        "Please enter a location and valid property area."
+      );
       return;
     }
 
@@ -175,7 +231,14 @@ function App() {
   };
 
   return (
-    <div style={{ padding: "30px", fontFamily: "Arial", maxWidth: "1000px", margin: "auto" }}>
+    <div
+      style={{
+        padding: "30px",
+        fontFamily: "Arial",
+        maxWidth: "1000px",
+        margin: "auto",
+      }}
+    >
       <h1>Multimodal Construction Intelligence Platform</h1>
 
       {/* SAFETY ANALYSIS */}
@@ -314,19 +377,35 @@ function App() {
       <p>Enter plot details to generate an AI-based construction plan.</p>
 
       <label>Plot Length (feet)</label><br />
-      <input type="number" value={plotLength} onChange={(e) => setPlotLength(e.target.value)} />
+      <input
+        type="number"
+        value={plotLength}
+        onChange={(e) => setPlotLength(e.target.value)}
+      />
       <br /><br />
 
       <label>Plot Width (feet)</label><br />
-      <input type="number" value={plotWidth} onChange={(e) => setPlotWidth(e.target.value)} />
+      <input
+        type="number"
+        value={plotWidth}
+        onChange={(e) => setPlotWidth(e.target.value)}
+      />
       <br /><br />
 
       <label>Number of Floors</label><br />
-      <input type="number" min="1" value={floors} onChange={(e) => setFloors(e.target.value)} />
+      <input
+        type="number"
+        min="1"
+        value={floors}
+        onChange={(e) => setFloors(e.target.value)}
+      />
       <br /><br />
 
       <label>Construction Type</label><br />
-      <select value={constructionType} onChange={(e) => setConstructionType(e.target.value)}>
+      <select
+        value={constructionType}
+        onChange={(e) => setConstructionType(e.target.value)}
+      >
         <option value="Residential">Residential</option>
         <option value="Commercial">Commercial</option>
         <option value="Industrial">Industrial</option>
@@ -334,7 +413,11 @@ function App() {
       <br /><br />
 
       <label>City / Location</label><br />
-      <input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
+      <input
+        type="text"
+        value={city}
+        onChange={(e) => setCity(e.target.value)}
+      />
       <br /><br />
 
       <button onClick={handleProjectPlanning} disabled={planningLoading}>
@@ -349,13 +432,17 @@ function App() {
           <p>Location: {planningReport.location}</p>
           <p>Construction Type: {planningReport.construction_type}</p>
           <p>Plot Area: {planningReport.plot_area_sqft} sq. ft.</p>
-          <p>Built-up Area: {planningReport.estimated_built_up_area_sqft} sq. ft.</p>
+          <p>
+            Built-up Area:{" "}
+            {planningReport.estimated_built_up_area_sqft} sq. ft.
+          </p>
 
           <h3>Material Estimates</h3>
           <ul>
             {planningReport.materials.map((item, index) => (
               <li key={index}>
-                <strong>{item.material}:</strong> {item.estimated_quantity} {item.unit}
+                <strong>{item.material}:</strong>{" "}
+                {item.estimated_quantity} {item.unit}
                 <p>{item.notes}</p>
               </li>
             ))}
@@ -365,7 +452,8 @@ function App() {
           <ul>
             {planningReport.cost_breakdown.map((item, index) => (
               <li key={index}>
-                <strong>{item.category}:</strong> {formatINR(item.estimated_cost_inr)}
+                <strong>{item.category}:</strong>{" "}
+                {formatINR(item.estimated_cost_inr)}
                 <p>{item.notes}</p>
               </li>
             ))}
@@ -373,7 +461,10 @@ function App() {
 
           <h3>Total Estimated Cost</h3>
           <h2>{formatINR(planningReport.total_estimated_cost_inr)}</h2>
-          <p>Estimated Duration: {planningReport.estimated_duration_weeks} weeks</p>
+          <p>
+            Estimated Duration:{" "}
+            {planningReport.estimated_duration_weeks} weeks
+          </p>
 
           <h3>Construction Schedule</h3>
           {planningReport.construction_schedule.map((phase, index) => (
@@ -395,8 +486,52 @@ function App() {
             ))}
           </ul>
 
+          <hr />
           <h3>Architectural Visualization Prompt</h3>
           <p>{planningReport.visualization_prompt}</p>
+
+          <button
+            onClick={handleGenerateArchitecturalImage}
+            disabled={imageGenerationLoading}
+          >
+            {imageGenerationLoading
+              ? "Generating Architectural Image..."
+              : "Generate Architectural Image"}
+          </button>
+
+          {imageGenerationLoading && (
+            <p>
+              Please wait while AI creates your architectural preview.
+              This may take a little while.
+            </p>
+          )}
+
+          {imageGenerationError && (
+            <p style={{ color: "red" }}>{imageGenerationError}</p>
+          )}
+
+          {architecturalImage && (
+            <div>
+              <h3>Generated Architectural Preview</h3>
+              <img
+                src={architecturalImage}
+                alt="AI-generated architectural concept of the proposed building"
+                style={{
+                  width: "100%",
+                  maxWidth: "750px",
+                  height: "auto",
+                  borderRadius: "10px",
+                  marginTop: "10px",
+                }}
+              />
+              <p>
+                <strong>Note:</strong> This is an AI-generated conceptual
+                visualization, not an approved architectural drawing or
+                construction document.
+              </p>
+            </div>
+          )}
+
           <p><strong>{planningReport.disclaimer}</strong></p>
         </div>
       )}
@@ -407,11 +542,18 @@ function App() {
       <p>Enter property details to receive an indicative AI valuation.</p>
 
       <label>Location</label><br />
-      <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} />
+      <input
+        type="text"
+        value={location}
+        onChange={(e) => setLocation(e.target.value)}
+      />
       <br /><br />
 
       <label>Property Type</label><br />
-      <select value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
+      <select
+        value={propertyType}
+        onChange={(e) => setPropertyType(e.target.value)}
+      >
         <option value="Residential">Residential</option>
         <option value="Commercial">Commercial</option>
         <option value="Apartment">Apartment</option>
@@ -420,19 +562,38 @@ function App() {
       <br /><br />
 
       <label>Property Area (sq. ft.)</label><br />
-      <input type="number" value={area} onChange={(e) => setArea(e.target.value)} />
+      <input
+        type="number"
+        value={area}
+        onChange={(e) => setArea(e.target.value)}
+      />
       <br /><br />
 
       <label>Building Age (years)</label><br />
-      <input type="number" min="0" value={buildingAge} onChange={(e) => setBuildingAge(e.target.value)} />
+      <input
+        type="number"
+        min="0"
+        value={buildingAge}
+        onChange={(e) => setBuildingAge(e.target.value)}
+      />
       <br /><br />
 
       <label>Bedrooms</label><br />
-      <input type="number" min="0" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} />
+      <input
+        type="number"
+        min="0"
+        value={bedrooms}
+        onChange={(e) => setBedrooms(e.target.value)}
+      />
       <br /><br />
 
       <label>Bathrooms</label><br />
-      <input type="number" min="0" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} />
+      <input
+        type="number"
+        min="0"
+        value={bathrooms}
+        onChange={(e) => setBathrooms(e.target.value)}
+      />
       <br /><br />
 
       <label>Amenities</label><br />
@@ -445,11 +606,16 @@ function App() {
       />
       <br /><br />
 
-      <button onClick={handlePropertyValuation} disabled={valuationLoading}>
+      <button
+        onClick={handlePropertyValuation}
+        disabled={valuationLoading}
+      >
         {valuationLoading ? "Estimating Value..." : "Estimate Property Value"}
       </button>
 
-      {valuationError && <p style={{ color: "red" }}>{valuationError}</p>}
+      {valuationError && (
+        <p style={{ color: "red" }}>{valuationError}</p>
+      )}
 
       {valuationReport && (
         <div>
@@ -468,10 +634,22 @@ function App() {
             Estimated Price per sq. ft.:{" "}
             {formatINR(valuationReport.estimated_price_per_sqft_inr)}
           </p>
-          <p>Estimated Monthly Rent: {formatINR(valuationReport.estimated_monthly_rent_inr)}</p>
-          <p>Estimated Annual Rent: {formatINR(valuationReport.estimated_annual_rent_inr)}</p>
-          <p>Estimated Annual Rental Yield / ROI: {valuationReport.estimated_annual_roi_percent}%</p>
-          <p>Expected Annual Appreciation: {valuationReport.expected_appreciation_percent}%</p>
+          <p>
+            Estimated Monthly Rent:{" "}
+            {formatINR(valuationReport.estimated_monthly_rent_inr)}
+          </p>
+          <p>
+            Estimated Annual Rent:{" "}
+            {formatINR(valuationReport.estimated_annual_rent_inr)}
+          </p>
+          <p>
+            Estimated Annual Rental Yield / ROI:{" "}
+            {valuationReport.estimated_annual_roi_percent}%
+          </p>
+          <p>
+            Expected Annual Appreciation:{" "}
+            {valuationReport.expected_appreciation_percent}%
+          </p>
           <p>Confidence Level: {valuationReport.confidence_level}</p>
 
           <h3>Valuation Factors</h3>

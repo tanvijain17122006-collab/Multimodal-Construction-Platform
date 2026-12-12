@@ -2,6 +2,9 @@
 import os
 import asyncio
 import time
+import base64
+
+import httpx
 
 from dotenv import load_dotenv
 from google import genai
@@ -46,6 +49,10 @@ def home():
 def health():
     return {"status": "healthy"}
 
+
+# --------------------------------------------------
+# GEMINI CONFIGURATION
+# --------------------------------------------------
 
 def get_gemini_client():
     api_key = os.getenv("GEMINI_API_KEY")
@@ -100,10 +107,105 @@ def generate_structured_response(prompt, response_schema):
 
 
 # --------------------------------------------------
+# ARCHITECTURAL IMAGE GENERATION - CLOUDFLARE
+# --------------------------------------------------
+
+async def generate_architectural_image(prompt: str):
+
+    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+    api_token = os.getenv("CLOUDFLARE_API_TOKEN")
+
+    if not account_id or not api_token:
+        raise HTTPException(
+            status_code=503,
+            detail="Cloudflare image generation is not configured."
+        )
+
+    url = (
+        f"https://api.cloudflare.com/client/v4/accounts/"
+        f"{account_id}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    )
+
+    payload = {
+        "prompt": prompt,
+        "steps": 4
+    }
+
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "Content-Type": "application/json"
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=180.0) as client:
+            response = await client.post(
+                url,
+                json=payload,
+                headers=headers
+            )
+
+        response.raise_for_status()
+
+        result = response.json()
+        image_base64 = result["result"]["image"]
+
+        image_bytes = base64.b64decode(
+            image_base64,
+            validate=True
+        )
+
+        # FLUX returned a JPEG in our successful test.
+        if not image_bytes.startswith(b"\xff\xd8"):
+            raise ValueError(
+                "Cloudflare did not return a valid JPEG image."
+            )
+
+        return {
+            "image_base64": image_base64,
+            "content_type": "image/jpeg"
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        print(
+            "Cloudflare image generation error:",
+            repr(error)
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="Architectural image generation failed. Please try again."
+        )
+
+
+@app.post("/generate-architectural-image")
+async def generate_architectural_image_endpoint(
+    prompt: str = Form(...)
+):
+
+    if not prompt.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Architectural image prompt is required."
+        )
+
+    if len(prompt) > 5000:
+        raise HTTPException(
+            status_code=400,
+            detail="Image prompt must not exceed 5000 characters."
+        )
+
+    return await generate_architectural_image(prompt)
+
+
+# --------------------------------------------------
 # SAFETY IMAGE ANALYSIS
 # --------------------------------------------------
 
 def generate_safety_report(image_data, mime_type, description):
+
     client = get_gemini_client()
 
     prompt = f"""
@@ -157,6 +259,7 @@ def generate_safety_report(image_data, mime_type, description):
 # --------------------------------------------------
 
 def generate_crack_report(image_data, mime_type, description):
+
     client = get_gemini_client()
 
     prompt = f"""
@@ -243,6 +346,7 @@ def generate_project_plan(
     construction_type,
     city
 ):
+
     plot_area = plot_length_ft * plot_width_ft
 
     prompt = f"""
@@ -306,6 +410,7 @@ async def generate_project_plan_endpoint(
     construction_type: str = Form(default="Residential"),
     city: str = Form(default="Pune")
 ):
+
     if plot_length_ft <= 0 or plot_width_ft <= 0:
         raise HTTPException(
             status_code=400,
@@ -341,10 +446,14 @@ async def generate_project_plan_endpoint(
         )
 
     except ValueError as error:
-        raise HTTPException(status_code=503, detail=str(error))
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        )
 
     except Exception as error:
         print("Project planning error:", repr(error))
+
         raise HTTPException(
             status_code=502,
             detail="Project planning failed. Please try again."
@@ -364,6 +473,7 @@ def generate_property_valuation(
     bathrooms,
     amenities
 ):
+
     prompt = f"""
     You are an educational real estate estimation assistant
     familiar with Indian property markets.
@@ -420,6 +530,7 @@ async def estimate_property_value_endpoint(
     bathrooms: int = Form(default=2),
     amenities: str = Form(default="")
 ):
+
     if not location.strip():
         raise HTTPException(
             status_code=400,
@@ -463,10 +574,14 @@ async def estimate_property_value_endpoint(
         )
 
     except ValueError as error:
-        raise HTTPException(status_code=503, detail=str(error))
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        )
 
     except Exception as error:
         print("Property valuation error:", repr(error))
+
         raise HTTPException(
             status_code=502,
             detail="Property valuation failed. Please try again."
@@ -482,6 +597,7 @@ async def analyze_safety(
     image: UploadFile = File(...),
     description: str = Form(default="")
 ):
+
     allowed_types = [
         "image/jpeg",
         "image/png",
@@ -517,10 +633,14 @@ async def analyze_safety(
         )
 
     except ValueError as error:
-        raise HTTPException(status_code=503, detail=str(error))
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        )
 
     except Exception as error:
         print("Gemini analysis error:", repr(error))
+
         raise HTTPException(
             status_code=502,
             detail="AI analysis failed. Please check the API configuration and try again."
@@ -536,6 +656,7 @@ async def analyze_cracks(
     image: UploadFile = File(...),
     description: str = Form(default="")
 ):
+
     allowed_types = [
         "image/jpeg",
         "image/png",
@@ -571,10 +692,14 @@ async def analyze_cracks(
         )
 
     except ValueError as error:
-        raise HTTPException(status_code=503, detail=str(error))
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        )
 
     except Exception as error:
         print("Gemini crack analysis error:", repr(error))
+
         raise HTTPException(
             status_code=502,
             detail="Crack analysis failed. Please check the API configuration and try again."
