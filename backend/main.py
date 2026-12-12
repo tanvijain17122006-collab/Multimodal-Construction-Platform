@@ -51,7 +51,7 @@ def health():
 
 
 # --------------------------------------------------
-# GEMINI CONFIGURATION
+# CENTRALIZED MULTIMODAL GEMINI CONFIGURATION
 # --------------------------------------------------
 
 def get_gemini_client():
@@ -77,6 +77,7 @@ def generate_multimodal_structured_response(
     if image_data is not None:
         if not mime_type:
             raise ValueError("Image MIME type is required.")
+
         contents.append(
             types.Part.from_bytes(
                 data=image_data,
@@ -94,8 +95,11 @@ def generate_multimodal_structured_response(
                 config=types.GenerateContentConfig(
                     system_instruction=(
                         "You are a construction-domain AI assistant. "
-                        "Follow the specific feature identifier and "
-                        "instructions in the user prompt. "
+                        f"The current feature identifier is: {feature_id}. "
+                        "Follow the reasoning guidelines and purpose "
+                        "associated with this specific feature. "
+                        "Do not mix the responsibilities of different "
+                        "construction features. "
                         "Use only the supplied evidence. "
                         "Do not invent facts. Express uncertainty "
                         "where appropriate. Return structured data "
@@ -134,14 +138,19 @@ def generate_multimodal_structured_response(
     return response_schema.model_validate_json(response.text)
 
 
-def generate_structured_response(prompt, response_schema):
+def generate_structured_response(
+    prompt,
+    response_schema,
+    feature_id="structured_text"
+):
     return generate_multimodal_structured_response(
         prompt=prompt,
         response_schema=response_schema,
-        feature_id="structured_text"
+        feature_id=feature_id
     )
 
 
+# --------------------------------------------------
 # ARCHITECTURAL IMAGE GENERATION - CLOUDFLARE
 # --------------------------------------------------
 
@@ -189,7 +198,6 @@ async def generate_architectural_image(prompt: str):
             validate=True
         )
 
-        # FLUX returned a JPEG in our successful test.
         if not image_bytes.startswith(b"\xff\xd8"):
             raise ValueError(
                 "Cloudflare did not return a valid JPEG image."
@@ -236,7 +244,7 @@ async def generate_architectural_image_endpoint(
 
 
 # --------------------------------------------------
-# SAFETY IMAGE ANALYSIS
+# CONSTRUCTION SAFETY ANALYSIS
 # --------------------------------------------------
 
 def generate_safety_report(image_data, mime_type, description):
@@ -276,7 +284,8 @@ def generate_safety_report(image_data, mime_type, description):
     )
 
 
-# CRACK DETECTION
+# --------------------------------------------------
+# STRUCTURAL CRACK DETECTION
 # --------------------------------------------------
 
 def generate_crack_report(image_data, mime_type, description):
@@ -318,6 +327,7 @@ def generate_crack_report(image_data, mime_type, description):
     )
 
 
+# --------------------------------------------------
 # CONSTRUCTION PROJECT PLANNING
 # --------------------------------------------------
 
@@ -332,6 +342,8 @@ def generate_project_plan(
     plot_area = plot_length_ft * plot_width_ft
 
     prompt = f"""
+    FEATURE: CONSTRUCTION_PROJECT_PLANNING
+
     You are an educational construction project planning assistant
     familiar with typical Indian construction practices.
 
@@ -380,7 +392,8 @@ def generate_project_plan(
 
     return generate_structured_response(
         prompt,
-        PlanningReport
+        PlanningReport,
+        feature_id="construction_project_planning"
     )
 
 
@@ -443,7 +456,7 @@ async def generate_project_plan_endpoint(
 
 
 # --------------------------------------------------
-# REAL ESTATE VALUATION
+# REAL ESTATE PROPERTY VALUATION
 # --------------------------------------------------
 
 def generate_property_valuation(
@@ -457,6 +470,8 @@ def generate_property_valuation(
 ):
 
     prompt = f"""
+    FEATURE: REAL_ESTATE_PROPERTY_VALUATION
+
     You are an educational real estate estimation assistant
     familiar with Indian property markets.
 
@@ -498,7 +513,8 @@ def generate_property_valuation(
 
     return generate_structured_response(
         prompt,
-        ValuationReport
+        ValuationReport,
+        feature_id="real_estate_valuation"
     )
 
 
