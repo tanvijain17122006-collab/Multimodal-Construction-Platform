@@ -272,10 +272,10 @@ function App() {
         <div>
           <h2>Safety Analysis Report</h2>
           <h3>Identified Hazards</h3>
-          {report.identified_hazards.length === 0 ? (
+          {(report.identified_hazards ?? []).length === 0 ? (
             <p>No hazards have been identified.</p>
           ) : (
-            report.identified_hazards.map((hazard, index) => (
+            (report.identified_hazards ?? []).map((hazard, index) => (
               <div key={index}>
                 <p>{hazard.description}</p>
                 <p>Risk: {hazard.risk_severity}</p>
@@ -286,14 +286,14 @@ function App() {
 
           <h3>Recommended PPE</h3>
           <ul>
-            {report.recommended_ppe.map((item, index) => (
+            {(report.recommended_ppe ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
 
           <h3>Safety Guidelines</h3>
           <ul>
-            {report.safety_guidelines.map((item, index) => (
+            {(report.safety_guidelines ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
@@ -340,28 +340,28 @@ function App() {
 
           <h3>Probable Causes</h3>
           <ul>
-            {crackReport.probable_causes.map((item, index) => (
+            {(crackReport.probable_causes ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
 
           <h3>Potential Risks</h3>
           <ul>
-            {crackReport.potential_risks.map((item, index) => (
+            {(crackReport.potential_risks ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
 
           <h3>Recommended Repairs</h3>
           <ul>
-            {crackReport.recommended_repairs.map((item, index) => (
+            {(crackReport.recommended_repairs ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
 
           <h3>Preventive Measures</h3>
           <ul>
-            {crackReport.preventive_measures.map((item, index) => (
+            {(crackReport.preventive_measures ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
@@ -439,7 +439,7 @@ function App() {
 
           <h3>Material Estimates</h3>
           <ul>
-            {planningReport.materials.map((item, index) => (
+            {(planningReport.materials ?? []).map((item, index) => (
               <li key={index}>
                 <strong>{item.material}:</strong>{" "}
                 {item.estimated_quantity} {item.unit}
@@ -450,7 +450,7 @@ function App() {
 
           <h3>Cost Breakdown</h3>
           <ul>
-            {planningReport.cost_breakdown.map((item, index) => (
+            {(planningReport.cost_breakdown ?? []).map((item, index) => (
               <li key={index}>
                 <strong>{item.category}:</strong>{" "}
                 {formatINR(item.estimated_cost_inr)}
@@ -467,12 +467,12 @@ function App() {
           </p>
 
           <h3>Construction Schedule</h3>
-          {planningReport.construction_schedule.map((phase, index) => (
+          {(planningReport.construction_schedule ?? []).map((phase, index) => (
             <div key={index}>
               <strong>{phase.phase}</strong>
               <p>Duration: {phase.duration_weeks} weeks</p>
               <ul>
-                {phase.tasks.map((task, taskIndex) => (
+                {(phase.tasks ?? []).map((task, taskIndex) => (
                   <li key={taskIndex}>{task}</li>
                 ))}
               </ul>
@@ -481,7 +481,7 @@ function App() {
 
           <h3>Assumptions</h3>
           <ul>
-            {planningReport.assumptions.map((item, index) => (
+            {(planningReport.assumptions ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
@@ -654,14 +654,14 @@ function App() {
 
           <h3>Valuation Factors</h3>
           <ul>
-            {valuationReport.valuation_factors.map((item, index) => (
+            {(valuationReport.valuation_factors ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
 
           <h3>Assumptions</h3>
           <ul>
-            {valuationReport.assumptions.map((item, index) => (
+            {(valuationReport.assumptions ?? []).map((item, index) => (
               <li key={index}>{item}</li>
             ))}
           </ul>
