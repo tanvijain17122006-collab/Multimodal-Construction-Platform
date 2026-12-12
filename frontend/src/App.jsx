@@ -362,734 +362,735 @@ function App() {
   };
 
   return (
-    <div
-      style={{
-        padding: "30px",
-        fontFamily: "Arial",
-        maxWidth: "1000px",
-        margin: "auto",
-      }}
-    >
-      <h1>Multimodal Construction Intelligence Platform</h1>
+    <div className="app-container">
+      {/* HEADER */}
+      <header className="app-header">
+        <p className="header-eyebrow">CONSTRUCTION INTELLIGENCE PLATFORM</p>
+        <h1>Multimodal Construction Intelligence Platform</h1>
+        <p>
+          AI-powered intelligence for safer, smarter and more efficient
+          construction projects.
+        </p>
+      </header>
 
       {/* SAFETY ANALYSIS */}
-      <hr />
-      <h2>Construction Site Safety Analysis</h2>
-      <p>Upload a construction-site image for a safety report.</p>
-
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={(e) => setImage(e.target.files[0])}
-      />
-      <br /><br />
-
-      <textarea
-        placeholder="Enter an optional site description..."
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        rows="4"
-        cols="50"
-      />
-      <br /><br />
-
-      <button onClick={handleUpload} disabled={loading}>
-        {loading ? "Uploading..." : "Analyze Safety"}
-      </button>
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
-      {report && (
-        <div>
-          <h2>Safety Analysis Report</h2>
-          <h3>Identified Hazards</h3>
-          {(report.identified_hazards ?? []).length === 0 ? (
-            <p>No hazards have been identified.</p>
-          ) : (
-            (report.identified_hazards ?? []).map((hazard, index) => (
-              <div key={index}>
-                <p>{hazard.description}</p>
-                <p>Risk: {hazard.risk_severity}</p>
-                <p>Action: {hazard.recommended_action}</p>
-              </div>
-            ))
-          )}
-
-          <h3>Recommended PPE</h3>
-          <ul>
-            {(report.recommended_ppe ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Safety Guidelines</h3>
-          <ul>
-            {(report.safety_guidelines ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Overall Risk Level</h3>
-          <p>{report.overall_risk_level}</p>
-          <p>{report.analysis_note}</p>
-          <p><strong>{report.disclaimer}</strong></p>
+      <section className="feature-card">
+        <div className="section-heading">
+          <span className="section-number">01</span>
+          <div>
+            <h2>Construction Site Safety Analysis</h2>
+            <p>Upload a construction-site image for an AI-powered safety report.</p>
+          </div>
         </div>
-      )}
+
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => setImage(e.target.files[0])}
+        />
+
+        <textarea
+          placeholder="Enter an optional site description..."
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows="4"
+        />
+
+        <button onClick={handleUpload} disabled={loading}>
+          {loading ? "Uploading..." : "Analyze Safety"}
+        </button>
+
+        {error && <p className="error-message">{error}</p>}
+
+        {report && (
+          <div className="report-card">
+            <h2>Safety Analysis Report</h2>
+
+            <h3>Identified Hazards</h3>
+            {(report.identified_hazards ?? []).length === 0 ? (
+              <p>No hazards have been identified.</p>
+            ) : (
+              (report.identified_hazards ?? []).map((hazard, index) => (
+                <div className="report-item" key={index}>
+                  <p>{hazard.description}</p>
+                  <p>Risk: {hazard.risk_severity}</p>
+                  <p>Action: {hazard.recommended_action}</p>
+                </div>
+              ))
+            )}
+
+            <h3>Recommended PPE</h3>
+            <ul>
+              {(report.recommended_ppe ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Safety Guidelines</h3>
+            <ul>
+              {(report.safety_guidelines ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Overall Risk Level</h3>
+            <p>{report.overall_risk_level}</p>
+            <p>{report.analysis_note}</p>
+            <p><strong>{report.disclaimer}</strong></p>
+          </div>
+        )}
+      </section>
 
       {/* CRACK DETECTION */}
-      <hr />
-      <h2>Structural Crack Detection</h2>
-      <p>Upload a crack image for AI-assisted analysis.</p>
-
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={(e) => setCrackImage(e.target.files[0])}
-      />
-      <br /><br />
-
-      <textarea
-        placeholder="Describe the visible crack..."
-        value={crackDescription}
-        onChange={(e) => setCrackDescription(e.target.value)}
-        rows="4"
-        cols="50"
-      />
-      <br /><br />
-
-      <button onClick={handleCrackUpload} disabled={crackLoading}>
-        {crackLoading ? "Analyzing..." : "Analyze Crack"}
-      </button>
-
-      {crackError && <p style={{ color: "red" }}>{crackError}</p>}
-
-      {crackReport && (
-        <div>
-          <h2>Crack Analysis Report</h2>
-          <p>Crack Type: {crackReport.crack_type}</p>
-          <p>Severity: {crackReport.severity}</p>
-
-          <h3>Probable Causes</h3>
-          <ul>
-            {(crackReport.probable_causes ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Potential Risks</h3>
-          <ul>
-            {(crackReport.potential_risks ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Recommended Repairs</h3>
-          <ul>
-            {(crackReport.recommended_repairs ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Preventive Measures</h3>
-          <ul>
-            {(crackReport.preventive_measures ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <p>{crackReport.analysis_note}</p>
-          <p><strong>{crackReport.disclaimer}</strong></p>
+      <section className="feature-card">
+        <div className="section-heading">
+          <span className="section-number">02</span>
+          <div>
+            <h2>Structural Crack Detection</h2>
+            <p>Upload a crack image for AI-assisted structural analysis.</p>
+          </div>
         </div>
-      )}
+
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => setCrackImage(e.target.files[0])}
+        />
+
+        <textarea
+          placeholder="Describe the visible crack..."
+          value={crackDescription}
+          onChange={(e) => setCrackDescription(e.target.value)}
+          rows="4"
+        />
+
+        <button onClick={handleCrackUpload} disabled={crackLoading}>
+          {crackLoading ? "Analyzing..." : "Analyze Crack"}
+        </button>
+
+        {crackError && <p className="error-message">{crackError}</p>}
+
+        {crackReport && (
+          <div className="report-card">
+            <h2>Crack Analysis Report</h2>
+            <p>Crack Type: {crackReport.crack_type}</p>
+            <p>Severity: {crackReport.severity}</p>
+
+            <h3>Probable Causes</h3>
+            <ul>
+              {(crackReport.probable_causes ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Potential Risks</h3>
+            <ul>
+              {(crackReport.potential_risks ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Recommended Repairs</h3>
+            <ul>
+              {(crackReport.recommended_repairs ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Preventive Measures</h3>
+            <ul>
+              {(crackReport.preventive_measures ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <p>{crackReport.analysis_note}</p>
+            <p><strong>{crackReport.disclaimer}</strong></p>
+          </div>
+        )}
+      </section>
 
       {/* PROJECT PLANNING */}
-      <hr />
-      <h2>Construction Project Planning</h2>
-      <p>Enter plot details to generate an AI-based construction plan.</p>
+      <section className="feature-card">
+        <div className="section-heading">
+          <span className="section-number">03</span>
+          <div>
+            <h2>Construction Project Planning</h2>
+            <p>Generate AI-based construction plans, material estimates and cost breakdowns.</p>
+          </div>
+        </div>
 
-      <label>Plot Length (feet)</label><br />
-      <input
-        type="number"
-        value={plotLength}
-        onChange={(e) => setPlotLength(e.target.value)}
-      />
-      <br /><br />
+        <label>Plot Length (feet)</label>
+        <input
+          type="number"
+          value={plotLength}
+          onChange={(e) => setPlotLength(e.target.value)}
+        />
 
-      <label>Plot Width (feet)</label><br />
-      <input
-        type="number"
-        value={plotWidth}
-        onChange={(e) => setPlotWidth(e.target.value)}
-      />
-      <br /><br />
+        <label>Plot Width (feet)</label>
+        <input
+          type="number"
+          value={plotWidth}
+          onChange={(e) => setPlotWidth(e.target.value)}
+        />
 
-      <label>Number of Floors</label><br />
-      <input
-        type="number"
-        min="1"
-        value={floors}
-        onChange={(e) => setFloors(e.target.value)}
-      />
-      <br /><br />
+        <label>Number of Floors</label>
+        <input
+          type="number"
+          min="1"
+          value={floors}
+          onChange={(e) => setFloors(e.target.value)}
+        />
 
-      <label>Construction Type</label><br />
-      <select
-        value={constructionType}
-        onChange={(e) => setConstructionType(e.target.value)}
-      >
-        <option value="Residential">Residential</option>
-        <option value="Commercial">Commercial</option>
-        <option value="Industrial">Industrial</option>
-      </select>
-      <br /><br />
+        <label>Construction Type</label>
+        <select
+          value={constructionType}
+          onChange={(e) => setConstructionType(e.target.value)}
+        >
+          <option value="Residential">Residential</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Industrial">Industrial</option>
+        </select>
 
-      <label>City / Location</label><br />
-      <input
-        type="text"
-        value={city}
-        onChange={(e) => setCity(e.target.value)}
-      />
-      <br /><br />
+        <label>City / Location</label>
+        <input
+          type="text"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+        />
 
-      <button onClick={handleProjectPlanning} disabled={planningLoading}>
-        {planningLoading ? "Generating Plan..." : "Generate Project Plan"}
-      </button>
+        <button onClick={handleProjectPlanning} disabled={planningLoading}>
+          {planningLoading ? "Generating Plan..." : "Generate Project Plan"}
+        </button>
 
-      {planningError && <p style={{ color: "red" }}>{planningError}</p>}
+        {planningError && <p className="error-message">{planningError}</p>}
 
-      {planningReport && (
-        <div>
-          <h2>Project Planning Report</h2>
-          <p>Location: {planningReport.location}</p>
-          <p>Construction Type: {planningReport.construction_type}</p>
-          <p>Plot Area: {planningReport.plot_area_sqft} sq. ft.</p>
-          <p>
-            Built-up Area:{" "}
-            {planningReport.estimated_built_up_area_sqft} sq. ft.
-          </p>
-
-          <h3>Material Estimates</h3>
-          <ul>
-            {(planningReport.materials ?? []).map((item, index) => (
-              <li key={index}>
-                <strong>{item.material}:</strong>{" "}
-                {item.estimated_quantity} {item.unit}
-                <p>{item.notes}</p>
-              </li>
-            ))}
-          </ul>
-
-          <h3>Cost Breakdown</h3>
-          <ul>
-            {(planningReport.cost_breakdown ?? []).map((item, index) => (
-              <li key={index}>
-                <strong>{item.category}:</strong>{" "}
-                {formatINR(item.estimated_cost_inr)}
-                <p>{item.notes}</p>
-              </li>
-            ))}
-          </ul>
-
-          <h3>Total Estimated Cost</h3>
-          <h2>{formatINR(planningReport.total_estimated_cost_inr)}</h2>
-          <p>
-            Estimated Duration:{" "}
-            {planningReport.estimated_duration_weeks} weeks
-          </p>
-
-          <h3>Construction Schedule</h3>
-          {(planningReport.construction_schedule ?? []).map((phase, index) => (
-            <div key={index}>
-              <strong>{phase.phase}</strong>
-              <p>Duration: {phase.duration_weeks} weeks</p>
-              <ul>
-                {(phase.tasks ?? []).map((task, taskIndex) => (
-                  <li key={taskIndex}>{task}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <h3>Assumptions</h3>
-          <ul>
-            {(planningReport.assumptions ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <hr />
-          <h3>Architectural Visualization Prompt</h3>
-          <p>{planningReport.visualization_prompt}</p>
-
-          <button
-            onClick={handleGenerateArchitecturalImage}
-            disabled={imageGenerationLoading}
-          >
-            {imageGenerationLoading
-              ? "Generating Architectural Image..."
-              : "Generate Architectural Image"}
-          </button>
-
-          {imageGenerationLoading && (
+        {planningReport && (
+          <div className="report-card">
+            <h2>Project Planning Report</h2>
+            <p>Location: {planningReport.location}</p>
+            <p>Construction Type: {planningReport.construction_type}</p>
+            <p>Plot Area: {planningReport.plot_area_sqft} sq. ft.</p>
             <p>
-              Please wait while AI creates your architectural preview.
-              This may take a little while.
+              Built-up Area:{" "}
+              {planningReport.estimated_built_up_area_sqft} sq. ft.
+            </p>
+
+            <h3>Material Estimates</h3>
+            <ul>
+              {(planningReport.materials ?? []).map((item, index) => (
+                <li key={index}>
+                  <strong>{item.material}:</strong>{" "}
+                  {item.estimated_quantity} {item.unit}
+                  <p>{item.notes}</p>
+                </li>
+              ))}
+            </ul>
+
+            <h3>Cost Breakdown</h3>
+            <ul>
+              {(planningReport.cost_breakdown ?? []).map((item, index) => (
+                <li key={index}>
+                  <strong>{item.category}:</strong>{" "}
+                  {formatINR(item.estimated_cost_inr)}
+                  <p>{item.notes}</p>
+                </li>
+              ))}
+            </ul>
+
+            <div className="highlight-metric">
+              <p>Total Estimated Cost</p>
+              <h2>{formatINR(planningReport.total_estimated_cost_inr)}</h2>
+            </div>
+
+            <p>
+              Estimated Duration:{" "}
+              {planningReport.estimated_duration_weeks} weeks
+            </p>
+
+            <h3>Construction Schedule</h3>
+            {(planningReport.construction_schedule ?? []).map((phase, index) => (
+              <div className="report-item" key={index}>
+                <strong>{phase.phase}</strong>
+                <p>Duration: {phase.duration_weeks} weeks</p>
+                <ul>
+                  {(phase.tasks ?? []).map((task, taskIndex) => (
+                    <li key={taskIndex}>{task}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            <h3>Assumptions</h3>
+            <ul>
+              {(planningReport.assumptions ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <hr />
+            <h3>Architectural Visualization Prompt</h3>
+            <p>{planningReport.visualization_prompt}</p>
+
+            <button
+              onClick={handleGenerateArchitecturalImage}
+              disabled={imageGenerationLoading}
+            >
+              {imageGenerationLoading
+                ? "Generating Architectural Image..."
+                : "Generate Architectural Image"}
+            </button>
+
+            {imageGenerationLoading && (
+              <p>Please wait while AI creates your architectural preview.</p>
+            )}
+
+            {imageGenerationError && (
+              <p className="error-message">{imageGenerationError}</p>
+            )}
+
+            {architecturalImage && (
+              <div className="report-item">
+                <h3>Generated Architectural Preview</h3>
+                <img
+                  src={architecturalImage}
+                  alt="AI-generated architectural concept of the proposed building"
+                  className="architectural-image"
+                />
+                <p>
+                  <strong>Note:</strong> This is an AI-generated conceptual
+                  visualization, not an approved architectural drawing or
+                  construction document.
+                </p>
+              </div>
+            )}
+
+            <p><strong>{planningReport.disclaimer}</strong></p>
+          </div>
+        )}
+      </section>
+
+      {/* PROPERTY VALUATION */}
+      <section className="feature-card">
+        <div className="section-heading">
+          <span className="section-number">04</span>
+          <div>
+            <h2>Real Estate Property Valuation</h2>
+            <p>Get an indicative AI-based property valuation and rental estimate.</p>
+          </div>
+        </div>
+
+        <label>Location</label>
+        <input
+          type="text"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+        />
+
+        <label>Property Type</label>
+        <select
+          value={propertyType}
+          onChange={(e) => setPropertyType(e.target.value)}
+        >
+          <option value="Residential">Residential</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Apartment">Apartment</option>
+          <option value="Villa">Villa</option>
+        </select>
+
+        <label>Property Area (sq. ft.)</label>
+        <input
+          type="number"
+          value={area}
+          onChange={(e) => setArea(e.target.value)}
+        />
+
+        <label>Building Age (years)</label>
+        <input
+          type="number"
+          min="0"
+          value={buildingAge}
+          onChange={(e) => setBuildingAge(e.target.value)}
+        />
+
+        <label>Bedrooms</label>
+        <input
+          type="number"
+          min="0"
+          value={bedrooms}
+          onChange={(e) => setBedrooms(e.target.value)}
+        />
+
+        <label>Bathrooms</label>
+        <input
+          type="number"
+          min="0"
+          value={bathrooms}
+          onChange={(e) => setBathrooms(e.target.value)}
+        />
+
+        <label>Amenities</label>
+        <textarea
+          value={amenities}
+          onChange={(e) => setAmenities(e.target.value)}
+          rows="3"
+          placeholder="Enter amenities such as parking, lift, garden..."
+        />
+
+        <button
+          onClick={handlePropertyValuation}
+          disabled={valuationLoading}
+        >
+          {valuationLoading ? "Estimating Value..." : "Estimate Property Value"}
+        </button>
+
+        {valuationError && (
+          <p className="error-message">{valuationError}</p>
+        )}
+
+        {valuationReport && (
+          <div className="report-card">
+            <h2>Property Valuation Report</h2>
+            <p>Location: {valuationReport.location}</p>
+            <p>Property Type: {valuationReport.property_type}</p>
+
+            <div className="highlight-metric">
+              <p>Estimated Market Value Range</p>
+              <h2>
+                {formatINR(valuationReport.estimated_property_value_min_inr)}
+                {" - "}
+                {formatINR(valuationReport.estimated_property_value_max_inr)}
+              </h2>
+            </div>
+
+            <p>
+              Estimated Price per sq. ft.:{" "}
+              {formatINR(valuationReport.estimated_price_per_sqft_inr)}
+            </p>
+            <p>
+              Estimated Monthly Rent:{" "}
+              {formatINR(valuationReport.estimated_monthly_rent_inr)}
+            </p>
+            <p>
+              Estimated Annual Rent:{" "}
+              {formatINR(valuationReport.estimated_annual_rent_inr)}
+            </p>
+            <p>
+              Estimated Annual Rental Yield / ROI:{" "}
+              {valuationReport.estimated_annual_roi_percent}%
+            </p>
+            <p>
+              Expected Annual Appreciation:{" "}
+              {valuationReport.expected_appreciation_percent}%
+            </p>
+            <p>Confidence Level: {valuationReport.confidence_level}</p>
+
+            <h3>Valuation Factors</h3>
+            <ul>
+              {(valuationReport.valuation_factors ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Assumptions</h3>
+            <ul>
+              {(valuationReport.assumptions ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <p><strong>{valuationReport.disclaimer}</strong></p>
+          </div>
+        )}
+      </section>
+
+      {/* CONSTRUCTION CHATBOT */}
+      <section className="feature-card">
+        <div className="section-heading">
+          <span className="section-number">05</span>
+          <div>
+            <h2>Construction Chatbot</h2>
+            <p>
+              Ask questions about construction methods, materials, engineering
+              concepts, and site practices.
+            </p>
+          </div>
+        </div>
+
+        <div className="chat-container">
+          {chatMessages.length === 0 && (
+            <p>
+              Welcome! Ask me a construction-related question to get started.
             </p>
           )}
 
-          {imageGenerationError && (
-            <p style={{ color: "red" }}>{imageGenerationError}</p>
-          )}
+          {chatMessages.map((message, index) => (
+            <div
+              key={index}
+              className={`chat-message ${
+                message.role === "user" ? "chat-user" : "chat-assistant"
+              }`}
+            >
+              <strong>
+                {message.role === "user" ? "You" : "Construction Assistant"}
+              </strong>
+              <p style={{ whiteSpace: "pre-wrap" }}>{message.content}</p>
 
-          {architecturalImage && (
-            <div>
-              <h3>Generated Architectural Preview</h3>
-              <img
-                src={architecturalImage}
-                alt="AI-generated architectural concept of the proposed building"
-                style={{
-                  width: "100%",
-                  maxWidth: "750px",
-                  height: "auto",
-                  borderRadius: "10px",
-                  marginTop: "10px",
-                }}
-              />
-              <p>
-                <strong>Note:</strong> This is an AI-generated conceptual
-                visualization, not an approved architectural drawing or
-                construction document.
-              </p>
+              {message.key_points?.length > 0 && (
+                <>
+                  <strong>Key Points</strong>
+                  <ul>
+                    {message.key_points.map((point, pointIndex) => (
+                      <li key={pointIndex}>{point}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {message.safety_note && (
+                <p><strong>Safety Note:</strong> {message.safety_note}</p>
+              )}
             </div>
-          )}
-
-          <p><strong>{planningReport.disclaimer}</strong></p>
+          ))}
         </div>
-      )}
 
-      {/* PROPERTY VALUATION */}
-      <hr />
-      <h2>Real Estate Property Valuation</h2>
-      <p>Enter property details to receive an indicative AI valuation.</p>
+        <form onSubmit={handleChatbotSubmit}>
+          <textarea
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+            placeholder="Example: What is the difference between a beam and a column?"
+            rows="3"
+          />
 
-      <label>Location</label><br />
-      <input
-        type="text"
-        value={location}
-        onChange={(e) => setLocation(e.target.value)}
-      />
-      <br /><br />
+          <button type="submit" disabled={chatLoading}>
+            {chatLoading ? "Thinking..." : "Send Question"}
+          </button>
+        </form>
 
-      <label>Property Type</label><br />
-      <select
-        value={propertyType}
-        onChange={(e) => setPropertyType(e.target.value)}
-      >
-        <option value="Residential">Residential</option>
-        <option value="Commercial">Commercial</option>
-        <option value="Apartment">Apartment</option>
-        <option value="Villa">Villa</option>
-      </select>
-      <br /><br />
+        {chatError && <p className="error-message">{chatError}</p>}
 
-      <label>Property Area (sq. ft.)</label><br />
-      <input
-        type="number"
-        value={area}
-        onChange={(e) => setArea(e.target.value)}
-      />
-      <br /><br />
-
-      <label>Building Age (years)</label><br />
-      <input
-        type="number"
-        min="0"
-        value={buildingAge}
-        onChange={(e) => setBuildingAge(e.target.value)}
-      />
-      <br /><br />
-
-      <label>Bedrooms</label><br />
-      <input
-        type="number"
-        min="0"
-        value={bedrooms}
-        onChange={(e) => setBedrooms(e.target.value)}
-      />
-      <br /><br />
-
-      <label>Bathrooms</label><br />
-      <input
-        type="number"
-        min="0"
-        value={bathrooms}
-        onChange={(e) => setBathrooms(e.target.value)}
-      />
-      <br /><br />
-
-      <label>Amenities</label><br />
-      <textarea
-        value={amenities}
-        onChange={(e) => setAmenities(e.target.value)}
-        rows="3"
-        cols="50"
-        placeholder="Enter amenities such as parking, lift, garden..."
-      />
-      <br /><br />
-
-      <button
-        onClick={handlePropertyValuation}
-        disabled={valuationLoading}
-      >
-        {valuationLoading ? "Estimating Value..." : "Estimate Property Value"}
-      </button>
-
-      {valuationError && (
-        <p style={{ color: "red" }}>{valuationError}</p>
-      )}
-
-      {valuationReport && (
-        <div>
-          <h2>Property Valuation Report</h2>
-          <p>Location: {valuationReport.location}</p>
-          <p>Property Type: {valuationReport.property_type}</p>
-
-          <h3>Estimated Market Value Range</h3>
-          <h2>
-            {formatINR(valuationReport.estimated_property_value_min_inr)}
-            {" - "}
-            {formatINR(valuationReport.estimated_property_value_max_inr)}
-          </h2>
-
-          <p>
-            Estimated Price per sq. ft.:{" "}
-            {formatINR(valuationReport.estimated_price_per_sqft_inr)}
-          </p>
-          <p>
-            Estimated Monthly Rent:{" "}
-            {formatINR(valuationReport.estimated_monthly_rent_inr)}
-          </p>
-          <p>
-            Estimated Annual Rent:{" "}
-            {formatINR(valuationReport.estimated_annual_rent_inr)}
-          </p>
-          <p>
-            Estimated Annual Rental Yield / ROI:{" "}
-            {valuationReport.estimated_annual_roi_percent}%
-          </p>
-          <p>
-            Expected Annual Appreciation:{" "}
-            {valuationReport.expected_appreciation_percent}%
-          </p>
-          <p>Confidence Level: {valuationReport.confidence_level}</p>
-
-          <h3>Valuation Factors</h3>
-          <ul>
-            {(valuationReport.valuation_factors ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Assumptions</h3>
-          <ul>
-            {(valuationReport.assumptions ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <p><strong>{valuationReport.disclaimer}</strong></p>
-        </div>
-      )}
-
-      {/* ACTIVITY 5.1 - CONSTRUCTION CHATBOT */}
-      <hr />
-      <h2>Construction Chatbot</h2>
-      <p>
-        Ask questions about construction methods, materials, engineering
-        concepts, and site practices.
-      </p>
-
-      <div
-        style={{
-          border: "1px solid #ccc",
-          borderRadius: "8px",
-          padding: "15px",
-          marginBottom: "15px",
-          minHeight: "120px",
-          maxHeight: "400px",
-          overflowY: "auto",
-        }}
-      >
-        {chatMessages.length === 0 && (
-          <p>
-            Welcome! Ask me a construction-related question to get started.
-          </p>
-        )}
-
-        {chatMessages.map((message, index) => (
-          <div
-            key={index}
-            style={{
-              background: message.role === "user" ? "#e8f0fe" : "#f1f1f1",
-              padding: "12px",
-              borderRadius: "8px",
-              marginBottom: "10px",
-            }}
-          >
-            <strong>
-              {message.role === "user" ? "You" : "Construction Assistant"}
-            </strong>
-            <p style={{ whiteSpace: "pre-wrap" }}>{message.content}</p>
-
-            {message.key_points?.length > 0 && (
-              <>
-                <strong>Key Points</strong>
-                <ul>
-                  {message.key_points.map((point, pointIndex) => (
-                    <li key={pointIndex}>{point}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {message.safety_note && (
-              <p><strong>Safety Note:</strong> {message.safety_note}</p>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <form onSubmit={handleChatbotSubmit}>
-        <textarea
-          value={chatInput}
-          onChange={(e) => setChatInput(e.target.value)}
-          placeholder="Example: What is the difference between a beam and a column?"
-          rows="3"
-          style={{ width: "100%", maxWidth: "600px" }}
-        />
-        <br /><br />
-
-        <button type="submit" disabled={chatLoading}>
-          {chatLoading ? "Thinking..." : "Send Question"}
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => {
+            setChatMessages([]);
+            setChatError("");
+          }}
+        >
+          Clear Chat
         </button>
-      </form>
+      </section>
 
-      {chatError && <p style={{ color: "red" }}>{chatError}</p>}
-
-      <button
-        type="button"
-        onClick={() => {
-          setChatMessages([]);
-          setChatError("");
-        }}
-      >
-        Clear Chat
-      </button>
-
-      {/* ACTIVITY 5.2 - DAILY SITE ASSISTANT */}
-      <hr />
-      <h2>Daily Site Assistant</h2>
-      <p>
-        Generate a daily construction work plan based on activities,
-        available workforce, and site conditions.
-      </p>
-
-      <label>Planned Activities</label><br />
-      <textarea
-        value={dailyActivities}
-        onChange={(e) => setDailyActivities(e.target.value)}
-        rows="3"
-        cols="50"
-        placeholder="Example: Brick masonry, slab reinforcement, concrete curing"
-      />
-      <br /><br />
-
-      <label>Available Workforce</label><br />
-      <textarea
-        value={dailyWorkforce}
-        onChange={(e) => setDailyWorkforce(e.target.value)}
-        rows="3"
-        cols="50"
-        placeholder="Example: 5 masons, 4 helpers, 2 steel workers"
-      />
-      <br /><br />
-
-      <label>Site Conditions</label><br />
-      <textarea
-        value={dailyConditions}
-        onChange={(e) => setDailyConditions(e.target.value)}
-        rows="3"
-        cols="50"
-        placeholder="Describe weather, site access, material availability, etc."
-      />
-      <br /><br />
-
-      <button
-        onClick={handleDailySiteAssistant}
-        disabled={dailyLoading}
-      >
-        {dailyLoading ? "Preparing Daily Plan..." : "Generate Daily Site Plan"}
-      </button>
-
-      {dailyError && <p style={{ color: "red" }}>{dailyError}</p>}
-
-      {dailyReport && (
-        <div>
-          <h3>Daily Task Breakdown</h3>
-          <ul>
-            {(dailyReport.daily_task_breakdown ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Required Materials</h3>
-          <ul>
-            {(dailyReport.required_materials ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Required Equipment</h3>
-          <ul>
-            {(dailyReport.required_equipment ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Safety Precautions</h3>
-          <ul>
-            {(dailyReport.safety_precautions ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Safety Checks</h3>
-          <ul>
-            {(dailyReport.safety_checks ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Potential Risk Alerts</h3>
-          <ul>
-            {(dailyReport.potential_risk_alerts ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <h3>Coordination Notes</h3>
-          <ul>
-            {(dailyReport.coordination_notes ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <p><strong>{dailyReport.disclaimer}</strong></p>
+      {/* DAILY SITE ASSISTANT */}
+      <section className="feature-card">
+        <div className="section-heading">
+          <span className="section-number">06</span>
+          <div>
+            <h2>Daily Site Assistant</h2>
+            <p>
+              Generate a daily construction work plan based on activities,
+              available workforce, and site conditions.
+            </p>
+          </div>
         </div>
-      )}
 
-      {/* ACTIVITY 5.3 - WEATHER ADVISORY */}
-      <hr />
-      <h2>Weather-Aware Construction Advisory</h2>
-      <p>
-        Evaluate weather conditions before starting weather-sensitive
-        construction activities.
-      </p>
+        <label>Planned Activities</label>
+        <textarea
+          value={dailyActivities}
+          onChange={(e) => setDailyActivities(e.target.value)}
+          rows="3"
+          placeholder="Example: Brick masonry, slab reinforcement, concrete curing"
+        />
 
-      <label>Planned Construction Activity</label><br />
-      <input
-        type="text"
-        value={weatherActivity}
-        onChange={(e) => setWeatherActivity(e.target.value)}
-        placeholder="Example: Concrete slab pouring"
-      />
-      <br /><br />
+        <label>Available Workforce</label>
+        <textarea
+          value={dailyWorkforce}
+          onChange={(e) => setDailyWorkforce(e.target.value)}
+          rows="3"
+          placeholder="Example: 5 masons, 4 helpers, 2 steel workers"
+        />
 
-      <label>Weather Conditions</label><br />
-      <textarea
-        value={weatherConditions}
-        onChange={(e) => setWeatherConditions(e.target.value)}
-        rows="3"
-        cols="50"
-        placeholder="Example: Heavy rainfall, strong winds, thunderstorms expected"
-      />
-      <br /><br />
+        <label>Site Conditions</label>
+        <textarea
+          value={dailyConditions}
+          onChange={(e) => setDailyConditions(e.target.value)}
+          rows="3"
+          placeholder="Describe weather, site access, material availability, etc."
+        />
 
-      <label>Site Context (Optional)</label><br />
-      <textarea
-        value={weatherSiteContext}
-        onChange={(e) => setWeatherSiteContext(e.target.value)}
-        rows="3"
-        cols="50"
-        placeholder="Example: Open construction site with exposed reinforcement"
-      />
-      <br /><br />
+        <button
+          onClick={handleDailySiteAssistant}
+          disabled={dailyLoading}
+        >
+          {dailyLoading ? "Preparing Daily Plan..." : "Generate Daily Site Plan"}
+        </button>
 
-      <button
-        onClick={handleWeatherAdvisory}
-        disabled={weatherLoading}
-      >
-        {weatherLoading ? "Evaluating Conditions..." : "Generate Weather Advisory"}
-      </button>
+        {dailyError && <p className="error-message">{dailyError}</p>}
 
-      {weatherError && <p style={{ color: "red" }}>{weatherError}</p>}
+        {dailyReport && (
+          <div className="report-card">
+            <h2>Daily Site Assistant Report</h2>
 
-      {weatherReport && (
-        <div>
-          <hr />
-          <h3>Weather Advisory Result</h3>
+            <h3>Daily Task Breakdown</h3>
+            <ul>
+              {(dailyReport.daily_task_breakdown ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
 
-          <h2
-            style={{
-              color:
-                weatherReport.recommendation === "GO" ? "green" : "red",
-            }}
-          >
-            {weatherReport.recommendation}
-          </h2>
+            <h3>Required Materials</h3>
+            <ul>
+              {(dailyReport.required_materials ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
 
-          <p>{weatherReport.recommendation_reason}</p>
+            <h3>Required Equipment</h3>
+            <ul>
+              {(dailyReport.required_equipment ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
 
-          <h3>Weather Risks</h3>
-          <ul>
-            {(weatherReport.weather_risks ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
+            <h3>Safety Precautions</h3>
+            <ul>
+              {(dailyReport.safety_precautions ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
 
-          <h3>Safety Precautions</h3>
-          <ul>
-            {(weatherReport.safety_precautions ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
+            <h3>Safety Checks</h3>
+            <ul>
+              {(dailyReport.safety_checks ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
 
-          <h3>Mitigation Steps</h3>
-          <ul>
-            {(weatherReport.mitigation_steps ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
+            <h3>Potential Risk Alerts</h3>
+            <ul>
+              {(dailyReport.potential_risk_alerts ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
 
-          <h3>Conditions to Reassess</h3>
-          <ul>
-            {(weatherReport.conditions_to_reassess ?? []).map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
+            <h3>Coordination Notes</h3>
+            <ul>
+              {(dailyReport.coordination_notes ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
 
-          <p><strong>{weatherReport.disclaimer}</strong></p>
+            <p><strong>{dailyReport.disclaimer}</strong></p>
+          </div>
+        )}
+      </section>
+
+      {/* WEATHER ADVISORY */}
+      <section className="feature-card">
+        <div className="section-heading">
+          <span className="section-number">07</span>
+          <div>
+            <h2>Weather-Aware Construction Advisory</h2>
+            <p>
+              Evaluate weather conditions before starting weather-sensitive
+              construction activities.
+            </p>
+          </div>
         </div>
-      )}
 
-      <hr />
-      <p>
-        <strong>Disclaimer:</strong> AI-generated construction, safety,
-        weather, and property estimates are indicative only. Weather
-        advisories are not live meteorological measurements. Verify actual
-        conditions and consult qualified professionals before making
-        construction, safety, or property decisions.
-      </p>
+        <label>Planned Construction Activity</label>
+        <input
+          type="text"
+          value={weatherActivity}
+          onChange={(e) => setWeatherActivity(e.target.value)}
+          placeholder="Example: Concrete slab pouring"
+        />
+
+        <label>Weather Conditions</label>
+        <textarea
+          value={weatherConditions}
+          onChange={(e) => setWeatherConditions(e.target.value)}
+          rows="3"
+          placeholder="Example: Heavy rainfall, strong winds, thunderstorms expected"
+        />
+
+        <label>Site Context (Optional)</label>
+        <textarea
+          value={weatherSiteContext}
+          onChange={(e) => setWeatherSiteContext(e.target.value)}
+          rows="3"
+          placeholder="Example: Open construction site with exposed reinforcement"
+        />
+
+        <button
+          onClick={handleWeatherAdvisory}
+          disabled={weatherLoading}
+        >
+          {weatherLoading ? "Evaluating Conditions..." : "Generate Weather Advisory"}
+        </button>
+
+        {weatherError && <p className="error-message">{weatherError}</p>}
+
+        {weatherReport && (
+          <div className="report-card">
+            <h2>Weather Advisory Result</h2>
+
+            <h2
+              className={
+                weatherReport.recommendation === "GO"
+                  ? "decision-go"
+                  : "decision-no-go"
+              }
+            >
+              {weatherReport.recommendation}
+            </h2>
+
+            <p>{weatherReport.recommendation_reason}</p>
+
+            <h3>Weather Risks</h3>
+            <ul>
+              {(weatherReport.weather_risks ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Safety Precautions</h3>
+            <ul>
+              {(weatherReport.safety_precautions ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Mitigation Steps</h3>
+            <ul>
+              {(weatherReport.mitigation_steps ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <h3>Conditions to Reassess</h3>
+            <ul>
+              {(weatherReport.conditions_to_reassess ?? []).map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+
+            <p><strong>{weatherReport.disclaimer}</strong></p>
+          </div>
+        )}
+      </section>
+
+      {/* FOOTER */}
+      <footer className="app-footer">
+        <p>
+          <strong>Disclaimer:</strong> AI-generated construction, safety,
+          weather, and property estimates are indicative only. Weather
+          advisories are not live meteorological measurements. Verify actual
+          conditions and consult qualified professionals before making
+          construction, safety, or property decisions.
+        </p>
+        <p>Multimodal Construction Intelligence Platform</p>
+      </footer>
     </div>
   );
 }
