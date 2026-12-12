@@ -17,6 +17,9 @@ from safety_schema import SafetyReport
 from crack_schema import CrackReport
 from planning_schema import PlanningReport
 from valuation_schema import ValuationReport
+from chatbot_schema import ChatbotRequest, ChatbotResponse
+from daily_site_schema import DailySiteReport
+from weather_schema import WeatherAdvisory
 
 load_dotenv()
 
@@ -583,6 +586,270 @@ async def estimate_property_value_endpoint(
         raise HTTPException(
             status_code=502,
             detail="Property valuation failed. Please try again."
+        )
+
+
+# --------------------------------------------------
+# CONSTRUCTION CHATBOT - ACTIVITY 5.1
+# --------------------------------------------------
+
+def generate_construction_chatbot_response(request: ChatbotRequest):
+
+    history_text = "\n".join(
+        f"{item.role}: {item.content}"
+        for item in request.conversation_history[-10:]
+    )
+
+    prompt = f"""
+    FEATURE: CONSTRUCTION_CHATBOT
+
+    You are a helpful conversational construction-domain assistant.
+
+    Answer questions about:
+    - Construction methods and materials.
+    - Building components and terminology.
+    - Construction planning and processes.
+    - Site management and coordination.
+    - General construction best practices.
+
+    Previous conversation:
+    {history_text if history_text else "No previous conversation."}
+
+    Current user question:
+    {request.question}
+
+    Give a concise, accurate, actionable answer.
+    Explain technical terms in beginner-friendly language when needed.
+    Use key_points for important practical takeaways.
+    Do not invent technical facts.
+    Ask for clarification when the question lacks essential details.
+    Never replace qualified engineering or site safety judgment.
+    """
+
+    return generate_structured_response(
+        prompt,
+        ChatbotResponse,
+        feature_id="construction_chatbot"
+    )
+
+
+@app.post("/construction-chatbot", response_model=ChatbotResponse)
+async def construction_chatbot_endpoint(request: ChatbotRequest):
+
+    if not request.question.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a construction question."
+        )
+
+    if len(request.question) > 5000:
+        raise HTTPException(
+            status_code=400,
+            detail="Question must not exceed 5000 characters."
+        )
+
+    try:
+        return await asyncio.to_thread(
+            generate_construction_chatbot_response,
+            request
+        )
+
+    except Exception as error:
+        print("Construction chatbot error:", repr(error))
+
+        raise HTTPException(
+            status_code=502,
+            detail="Construction chatbot is temporarily unavailable. Please try again."
+        )
+
+
+# --------------------------------------------------
+# DAILY SITE ASSISTANT - ACTIVITY 5.2
+# --------------------------------------------------
+
+def generate_daily_site_report(
+    planned_activities,
+    workforce_available,
+    site_conditions
+):
+
+    prompt = f"""
+    FEATURE: DAILY_SITE_ASSISTANT
+
+    You are an educational daily construction site planning assistant.
+
+    Planned activities:
+    {planned_activities}
+
+    Available workforce:
+    {workforce_available}
+
+    Current site conditions:
+    {site_conditions}
+
+    Prepare a practical daily site report containing:
+
+    1. Daily task breakdown in logical work order.
+    2. Required construction materials.
+    3. Required equipment and tools.
+    4. Safety precautions for the planned work.
+    5. Safety checks before and during work.
+    6. Potential risk alerts.
+    7. Coordination notes for the site team.
+
+    Consider workforce availability and site conditions.
+    Do not assume unavailable workers, materials, or equipment.
+    Identify missing information and operational constraints.
+    Keep recommendations concise and actionable.
+    Do not replace the judgment of qualified site professionals.
+    """
+
+    return generate_structured_response(
+        prompt,
+        DailySiteReport,
+        feature_id="daily_site_assistant"
+    )
+
+
+@app.post("/daily-site-assistant", response_model=DailySiteReport)
+async def daily_site_assistant_endpoint(
+    planned_activities: str = Form(...),
+    workforce_available: str = Form(...),
+    site_conditions: str = Form(...)
+):
+
+    if not planned_activities.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Planned activities are required."
+        )
+
+    if not workforce_available.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Workforce availability is required."
+        )
+
+    if not site_conditions.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Site conditions are required."
+        )
+
+    try:
+        return await asyncio.to_thread(
+            generate_daily_site_report,
+            planned_activities,
+            workforce_available,
+            site_conditions
+        )
+
+    except Exception as error:
+        print("Daily site assistant error:", repr(error))
+
+        raise HTTPException(
+            status_code=502,
+            detail="Daily site report generation failed. Please try again."
+        )
+
+
+# --------------------------------------------------
+# WEATHER-AWARE ADVISORY - ACTIVITY 5.3
+# --------------------------------------------------
+
+def generate_weather_advisory(
+    planned_activity,
+    weather_conditions,
+    site_context
+):
+
+    prompt = f"""
+    FEATURE: WEATHER_AWARE_ADVISORY
+
+    You are an educational construction weather-risk advisory assistant.
+
+    Planned construction activity:
+    {planned_activity}
+
+    Supplied weather conditions:
+    {weather_conditions}
+
+    Additional site context:
+    {site_context if site_context else "Not provided."}
+
+    Assess whether the planned activity should proceed.
+
+    Return recommendation as exactly one of:
+    GO
+    NO-GO
+
+    Use NO-GO when supplied conditions indicate serious danger,
+    when critical weather information is missing, or when safe
+    execution cannot reasonably be established.
+
+    Consider relevant risks such as:
+    - Rain and water accumulation.
+    - Strong winds.
+    - Lightning and thunderstorms.
+    - Extreme heat or cold.
+    - Reduced visibility.
+    - Slippery surfaces.
+    - Effects on lifting, scaffolding, concrete work,
+      electrical work, and work at height.
+
+    Provide:
+    1. A clear recommendation and reason.
+    2. Weather-related risks.
+    3. Safety precautions.
+    4. Mitigation steps.
+    5. Conditions that require reassessment.
+
+    Do not invent current weather readings or claim access
+    to a live weather service.
+    Base your recommendation only on supplied information.
+    If conditions are uncertain, choose NO-GO until verified.
+    """
+
+    return generate_structured_response(
+        prompt,
+        WeatherAdvisory,
+        feature_id="weather_aware_advisory"
+    )
+
+
+@app.post("/weather-advisory", response_model=WeatherAdvisory)
+async def weather_advisory_endpoint(
+    planned_activity: str = Form(...),
+    weather_conditions: str = Form(...),
+    site_context: str = Form(default="")
+):
+
+    if not planned_activity.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Planned construction activity is required."
+        )
+
+    if not weather_conditions.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Weather conditions are required."
+        )
+
+    try:
+        return await asyncio.to_thread(
+            generate_weather_advisory,
+            planned_activity,
+            weather_conditions,
+            site_context
+        )
+
+    except Exception as error:
+        print("Weather advisory error:", repr(error))
+
+        raise HTTPException(
+            status_code=502,
+            detail="Weather advisory generation failed. Please try again."
         )
 
 

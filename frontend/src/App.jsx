@@ -3,21 +3,21 @@ import { useState } from "react";
 import axios from "axios";
 
 function App() {
-  // Safety Analysis states
+  // SAFETY ANALYSIS STATES
   const [image, setImage] = useState(null);
   const [description, setDescription] = useState("");
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Crack Detection states
+  // CRACK DETECTION STATES
   const [crackImage, setCrackImage] = useState(null);
   const [crackDescription, setCrackDescription] = useState("");
   const [crackReport, setCrackReport] = useState(null);
   const [crackLoading, setCrackLoading] = useState(false);
   const [crackError, setCrackError] = useState("");
 
-  // Project Planning states
+  // PROJECT PLANNING STATES
   const [plotLength, setPlotLength] = useState("30");
   const [plotWidth, setPlotWidth] = useState("40");
   const [floors, setFloors] = useState("2");
@@ -27,12 +27,12 @@ function App() {
   const [planningLoading, setPlanningLoading] = useState(false);
   const [planningError, setPlanningError] = useState("");
 
-  // Architectural Image Generation states
+  // ARCHITECTURAL IMAGE GENERATION STATES
   const [architecturalImage, setArchitecturalImage] = useState("");
   const [imageGenerationLoading, setImageGenerationLoading] = useState(false);
   const [imageGenerationError, setImageGenerationError] = useState("");
 
-  // Property Valuation states
+  // PROPERTY VALUATION STATES
   const [location, setLocation] = useState("Pune, Maharashtra");
   const [propertyType, setPropertyType] = useState("Residential");
   const [area, setArea] = useState("1000");
@@ -44,6 +44,28 @@ function App() {
   const [valuationLoading, setValuationLoading] = useState(false);
   const [valuationError, setValuationError] = useState("");
 
+  // CONSTRUCTION CHATBOT STATES
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatInput, setChatInput] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState("");
+
+  // DAILY SITE ASSISTANT STATES
+  const [dailyActivities, setDailyActivities] = useState("");
+  const [dailyWorkforce, setDailyWorkforce] = useState("");
+  const [dailyConditions, setDailyConditions] = useState("");
+  const [dailyReport, setDailyReport] = useState(null);
+  const [dailyLoading, setDailyLoading] = useState(false);
+  const [dailyError, setDailyError] = useState("");
+
+  // WEATHER ADVISORY STATES
+  const [weatherActivity, setWeatherActivity] = useState("");
+  const [weatherConditions, setWeatherConditions] = useState("");
+  const [weatherSiteContext, setWeatherSiteContext] = useState("");
+  const [weatherReport, setWeatherReport] = useState(null);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [weatherError, setWeatherError] = useState("");
+
   const formatINR = (value) =>
     Number(value).toLocaleString("en-IN", {
       style: "currency",
@@ -51,7 +73,7 @@ function App() {
       maximumFractionDigits: 0,
     });
 
-  // Safety Analysis
+  // SAFETY ANALYSIS
   const handleUpload = async () => {
     if (!image) {
       setError("Please select a construction-site image.");
@@ -79,7 +101,7 @@ function App() {
     }
   };
 
-  // Crack Detection
+  // CRACK DETECTION
   const handleCrackUpload = async () => {
     if (!crackImage) {
       setCrackError("Please select a crack image.");
@@ -107,7 +129,7 @@ function App() {
     }
   };
 
-  // Project Planning
+  // PROJECT PLANNING
   const handleProjectPlanning = async () => {
     const length = Number(plotLength);
     const width = Number(plotWidth);
@@ -155,20 +177,15 @@ function App() {
     }
   };
 
-  // Architectural Image Generation
+  // ARCHITECTURAL IMAGE GENERATION
   const handleGenerateArchitecturalImage = async () => {
     if (!planningReport?.visualization_prompt) {
-      setImageGenerationError(
-        "Please generate a project plan first."
-      );
+      setImageGenerationError("Please generate a project plan first.");
       return;
     }
 
     const formData = new FormData();
-    formData.append(
-      "prompt",
-      planningReport.visualization_prompt
-    );
+    formData.append("prompt", planningReport.visualization_prompt);
 
     setImageGenerationLoading(true);
     setImageGenerationError("");
@@ -186,14 +203,14 @@ function App() {
     } catch (err) {
       setImageGenerationError(
         err.response?.data?.detail ||
-        "Architectural image generation failed. Please try again."
+          "Architectural image generation failed. Please try again."
       );
     } finally {
       setImageGenerationLoading(false);
     }
   };
 
-  // Property Valuation
+  // PROPERTY VALUATION
   const handlePropertyValuation = async () => {
     if (!location.trim() || !area || Number(area) <= 0) {
       setValuationError(
@@ -227,6 +244,120 @@ function App() {
       );
     } finally {
       setValuationLoading(false);
+    }
+  };
+
+  // CONSTRUCTION CHATBOT
+  const handleChatbotSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!chatInput.trim()) {
+      setChatError("Please enter a construction question.");
+      return;
+    }
+
+    const question = chatInput.trim();
+    setChatLoading(true);
+    setChatError("");
+
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/construction-chatbot`,
+        {
+          question,
+          conversation_history: chatMessages.map(({ role, content }) => ({
+            role,
+            content,
+          })),
+        }
+      );
+
+      setChatMessages((previous) => [
+        ...previous,
+        { role: "user", content: question },
+        {
+          role: "assistant",
+          content: response.data.answer,
+          key_points: response.data.key_points ?? [],
+          safety_note: response.data.safety_note ?? "",
+        },
+      ]);
+
+      setChatInput("");
+    } catch (err) {
+      setChatError(
+        err.response?.data?.detail || "Chatbot request failed. Please try again."
+      );
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  // DAILY SITE ASSISTANT
+  const handleDailySiteAssistant = async () => {
+    if (
+      !dailyActivities.trim() ||
+      !dailyWorkforce.trim() ||
+      !dailyConditions.trim()
+    ) {
+      setDailyError("Please fill in all three fields.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("planned_activities", dailyActivities);
+    formData.append("workforce_available", dailyWorkforce);
+    formData.append("site_conditions", dailyConditions);
+
+    setDailyLoading(true);
+    setDailyError("");
+    setDailyReport(null);
+
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/daily-site-assistant`,
+        formData
+      );
+      setDailyReport(response.data);
+    } catch (err) {
+      setDailyError(
+        err.response?.data?.detail || "Daily site assistant request failed."
+      );
+    } finally {
+      setDailyLoading(false);
+    }
+  };
+
+  // WEATHER ADVISORY
+  const handleWeatherAdvisory = async () => {
+    if (!weatherActivity.trim() || !weatherConditions.trim()) {
+      setWeatherError(
+        "Please enter the planned activity and weather conditions."
+      );
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("planned_activity", weatherActivity);
+    formData.append("weather_conditions", weatherConditions);
+    formData.append("site_context", weatherSiteContext);
+
+    setWeatherLoading(true);
+    setWeatherError("");
+    setWeatherReport(null);
+
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/weather-advisory`,
+        formData
+      );
+      setWeatherReport(response.data);
+    } catch (err) {
+      setWeatherError(
+        err.response?.data?.detail || "Weather advisory request failed."
+      );
+    } finally {
+      setWeatherLoading(false);
     }
   };
 
@@ -670,11 +801,294 @@ function App() {
         </div>
       )}
 
+      {/* ACTIVITY 5.1 - CONSTRUCTION CHATBOT */}
+      <hr />
+      <h2>Construction Chatbot</h2>
+      <p>
+        Ask questions about construction methods, materials, engineering
+        concepts, and site practices.
+      </p>
+
+      <div
+        style={{
+          border: "1px solid #ccc",
+          borderRadius: "8px",
+          padding: "15px",
+          marginBottom: "15px",
+          minHeight: "120px",
+          maxHeight: "400px",
+          overflowY: "auto",
+        }}
+      >
+        {chatMessages.length === 0 && (
+          <p>
+            Welcome! Ask me a construction-related question to get started.
+          </p>
+        )}
+
+        {chatMessages.map((message, index) => (
+          <div
+            key={index}
+            style={{
+              background: message.role === "user" ? "#e8f0fe" : "#f1f1f1",
+              padding: "12px",
+              borderRadius: "8px",
+              marginBottom: "10px",
+            }}
+          >
+            <strong>
+              {message.role === "user" ? "You" : "Construction Assistant"}
+            </strong>
+            <p style={{ whiteSpace: "pre-wrap" }}>{message.content}</p>
+
+            {message.key_points?.length > 0 && (
+              <>
+                <strong>Key Points</strong>
+                <ul>
+                  {message.key_points.map((point, pointIndex) => (
+                    <li key={pointIndex}>{point}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {message.safety_note && (
+              <p><strong>Safety Note:</strong> {message.safety_note}</p>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <form onSubmit={handleChatbotSubmit}>
+        <textarea
+          value={chatInput}
+          onChange={(e) => setChatInput(e.target.value)}
+          placeholder="Example: What is the difference between a beam and a column?"
+          rows="3"
+          style={{ width: "100%", maxWidth: "600px" }}
+        />
+        <br /><br />
+
+        <button type="submit" disabled={chatLoading}>
+          {chatLoading ? "Thinking..." : "Send Question"}
+        </button>
+      </form>
+
+      {chatError && <p style={{ color: "red" }}>{chatError}</p>}
+
+      <button
+        type="button"
+        onClick={() => {
+          setChatMessages([]);
+          setChatError("");
+        }}
+      >
+        Clear Chat
+      </button>
+
+      {/* ACTIVITY 5.2 - DAILY SITE ASSISTANT */}
+      <hr />
+      <h2>Daily Site Assistant</h2>
+      <p>
+        Generate a daily construction work plan based on activities,
+        available workforce, and site conditions.
+      </p>
+
+      <label>Planned Activities</label><br />
+      <textarea
+        value={dailyActivities}
+        onChange={(e) => setDailyActivities(e.target.value)}
+        rows="3"
+        cols="50"
+        placeholder="Example: Brick masonry, slab reinforcement, concrete curing"
+      />
+      <br /><br />
+
+      <label>Available Workforce</label><br />
+      <textarea
+        value={dailyWorkforce}
+        onChange={(e) => setDailyWorkforce(e.target.value)}
+        rows="3"
+        cols="50"
+        placeholder="Example: 5 masons, 4 helpers, 2 steel workers"
+      />
+      <br /><br />
+
+      <label>Site Conditions</label><br />
+      <textarea
+        value={dailyConditions}
+        onChange={(e) => setDailyConditions(e.target.value)}
+        rows="3"
+        cols="50"
+        placeholder="Describe weather, site access, material availability, etc."
+      />
+      <br /><br />
+
+      <button
+        onClick={handleDailySiteAssistant}
+        disabled={dailyLoading}
+      >
+        {dailyLoading ? "Preparing Daily Plan..." : "Generate Daily Site Plan"}
+      </button>
+
+      {dailyError && <p style={{ color: "red" }}>{dailyError}</p>}
+
+      {dailyReport && (
+        <div>
+          <h3>Daily Task Breakdown</h3>
+          <ul>
+            {(dailyReport.daily_task_breakdown ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Required Materials</h3>
+          <ul>
+            {(dailyReport.required_materials ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Required Equipment</h3>
+          <ul>
+            {(dailyReport.required_equipment ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Safety Precautions</h3>
+          <ul>
+            {(dailyReport.safety_precautions ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Safety Checks</h3>
+          <ul>
+            {(dailyReport.safety_checks ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Potential Risk Alerts</h3>
+          <ul>
+            {(dailyReport.potential_risk_alerts ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Coordination Notes</h3>
+          <ul>
+            {(dailyReport.coordination_notes ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <p><strong>{dailyReport.disclaimer}</strong></p>
+        </div>
+      )}
+
+      {/* ACTIVITY 5.3 - WEATHER ADVISORY */}
+      <hr />
+      <h2>Weather-Aware Construction Advisory</h2>
+      <p>
+        Evaluate weather conditions before starting weather-sensitive
+        construction activities.
+      </p>
+
+      <label>Planned Construction Activity</label><br />
+      <input
+        type="text"
+        value={weatherActivity}
+        onChange={(e) => setWeatherActivity(e.target.value)}
+        placeholder="Example: Concrete slab pouring"
+      />
+      <br /><br />
+
+      <label>Weather Conditions</label><br />
+      <textarea
+        value={weatherConditions}
+        onChange={(e) => setWeatherConditions(e.target.value)}
+        rows="3"
+        cols="50"
+        placeholder="Example: Heavy rainfall, strong winds, thunderstorms expected"
+      />
+      <br /><br />
+
+      <label>Site Context (Optional)</label><br />
+      <textarea
+        value={weatherSiteContext}
+        onChange={(e) => setWeatherSiteContext(e.target.value)}
+        rows="3"
+        cols="50"
+        placeholder="Example: Open construction site with exposed reinforcement"
+      />
+      <br /><br />
+
+      <button
+        onClick={handleWeatherAdvisory}
+        disabled={weatherLoading}
+      >
+        {weatherLoading ? "Evaluating Conditions..." : "Generate Weather Advisory"}
+      </button>
+
+      {weatherError && <p style={{ color: "red" }}>{weatherError}</p>}
+
+      {weatherReport && (
+        <div>
+          <hr />
+          <h3>Weather Advisory Result</h3>
+
+          <h2
+            style={{
+              color:
+                weatherReport.recommendation === "GO" ? "green" : "red",
+            }}
+          >
+            {weatherReport.recommendation}
+          </h2>
+
+          <p>{weatherReport.recommendation_reason}</p>
+
+          <h3>Weather Risks</h3>
+          <ul>
+            {(weatherReport.weather_risks ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Safety Precautions</h3>
+          <ul>
+            {(weatherReport.safety_precautions ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Mitigation Steps</h3>
+          <ul>
+            {(weatherReport.mitigation_steps ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Conditions to Reassess</h3>
+          <ul>
+            {(weatherReport.conditions_to_reassess ?? []).map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <p><strong>{weatherReport.disclaimer}</strong></p>
+        </div>
+      )}
+
       <hr />
       <p>
-        <strong>Disclaimer:</strong> AI-generated construction and property
-        estimates are indicative only. Consult qualified professionals
-        before making construction, safety, or property decisions.
+        <strong>Disclaimer:</strong> AI-generated construction, safety,
+        weather, and property estimates are indicative only. Weather
+        advisories are not live meteorological measurements. Verify actual
+        conditions and consult qualified professionals before making
+        construction, safety, or property decisions.
       </p>
     </div>
   );
