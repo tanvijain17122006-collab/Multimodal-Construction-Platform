@@ -1,4 +1,4 @@
-
+﻿
 from pydantic import BaseModel, Field
 
 
@@ -18,7 +18,7 @@ class CostItem(BaseModel):
 class SchedulePhase(BaseModel):
     phase: str
     duration_weeks: int
-    tasks: list[str]
+    tasks: list[str] =  Field(default_factory=list)
 
 
 class PlanningReport(BaseModel):
@@ -27,15 +27,15 @@ class PlanningReport(BaseModel):
     plot_area_sqft: float
     estimated_built_up_area_sqft: float
 
-    materials: list[MaterialEstimate]
-    cost_breakdown: list[CostItem]
+    materials: list[MaterialEstimate] = Field(default_factory=list)
+    cost_breakdown: list[CostItem]  = Field(default_factory=list)
 
     total_estimated_cost_inr: float
     estimated_duration_weeks: int
 
-    construction_schedule: list[SchedulePhase]
+    construction_schedule: list[SchedulePhase] = Field(default_factory=list)
 
-    assumptions: list[str]
+    assumptions: list[str]= Field(default_factory=list)
     visualization_prompt: str
 
     disclaimer: str = (

@@ -1,5 +1,5 @@
-
-from pydantic import BaseModel
+﻿
+from pydantic import BaseModel, Field
 
 
 class ValuationReport(BaseModel):
@@ -17,8 +17,8 @@ class ValuationReport(BaseModel):
     estimated_annual_roi_percent: float
     expected_appreciation_percent: float
 
-    valuation_factors: list[str]
-    assumptions: list[str]
+    valuation_factors: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
 
     confidence_level: str
 
