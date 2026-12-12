@@ -63,16 +63,44 @@ def get_gemini_client():
     return genai.Client(api_key=api_key)
 
 
-def generate_structured_response(prompt, response_schema):
+def generate_multimodal_structured_response(
+    prompt,
+    response_schema,
+    feature_id,
+    image_data=None,
+    mime_type=None
+):
     client = get_gemini_client()
+
+    contents = [prompt]
+
+    if image_data is not None:
+        if not mime_type:
+            raise ValueError("Image MIME type is required.")
+        contents.append(
+            types.Part.from_bytes(
+                data=image_data,
+                mime_type=mime_type
+            )
+        )
+
     response = None
 
     for attempt in range(3):
         try:
             response = client.models.generate_content(
                 model="gemini-3.8-flash",
-                contents=prompt,
+                contents=contents,
                 config=types.GenerateContentConfig(
+                    system_instruction=(
+                        "You are a construction-domain AI assistant. "
+                        "Follow the specific feature identifier and "
+                        "instructions in the user prompt. "
+                        "Use only the supplied evidence. "
+                        "Do not invent facts. Express uncertainty "
+                        "where appropriate. Return structured data "
+                        "matching the required response schema."
+                    ),
                     response_mime_type="application/json",
                     response_schema=response_schema,
                     temperature=0.2
@@ -94,7 +122,7 @@ def generate_structured_response(prompt, response_schema):
             wait_seconds = 5 * (2 ** attempt)
 
             print(
-                f"Gemini temporarily unavailable. "
+                f"Gemini temporarily unavailable for {feature_id}. "
                 f"Retrying in {wait_seconds} seconds..."
             )
 
@@ -106,7 +134,14 @@ def generate_structured_response(prompt, response_schema):
     return response_schema.model_validate_json(response.text)
 
 
-# --------------------------------------------------
+def generate_structured_response(prompt, response_schema):
+    return generate_multimodal_structured_response(
+        prompt=prompt,
+        response_schema=response_schema,
+        feature_id="structured_text"
+    )
+
+
 # ARCHITECTURAL IMAGE GENERATION - CLOUDFLARE
 # --------------------------------------------------
 
@@ -206,9 +241,9 @@ async def generate_architectural_image_endpoint(
 
 def generate_safety_report(image_data, mime_type, description):
 
-    client = get_gemini_client()
-
     prompt = f"""
+    FEATURE: CONSTRUCTION_SAFETY_ANALYSIS
+
     You are assisting with an educational construction safety
     image analysis demonstration.
 
@@ -232,37 +267,23 @@ def generate_safety_report(image_data, mime_type, description):
     This is an educational demonstration, not a professional inspection.
     """
 
-    response = client.models.generate_content(
-        model="gemini-3.8-flash",
-        contents=[
-            prompt,
-            types.Part.from_bytes(
-                data=image_data,
-                mime_type=mime_type
-            )
-        ],
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=SafetyReport,
-            temperature=0.2
-        )
+    return generate_multimodal_structured_response(
+        prompt=prompt,
+        response_schema=SafetyReport,
+        feature_id="construction_safety",
+        image_data=image_data,
+        mime_type=mime_type
     )
 
-    if not response.text:
-        raise ValueError("Gemini returned an empty response.")
 
-    return SafetyReport.model_validate_json(response.text)
-
-
-# --------------------------------------------------
 # CRACK DETECTION
 # --------------------------------------------------
 
 def generate_crack_report(image_data, mime_type, description):
 
-    client = get_gemini_client()
-
     prompt = f"""
+    FEATURE: STRUCTURAL_CRACK_ANALYSIS
+
     You are assisting with an educational construction
     crack image analysis demonstration.
 
@@ -288,54 +309,15 @@ def generate_crack_report(image_data, mime_type, description):
     This is an educational demonstration only.
     """
 
-    response = None
-
-    for attempt in range(3):
-        try:
-            response = client.models.generate_content(
-                model="gemini-3.8-flash",
-                contents=[
-                    prompt,
-                    types.Part.from_bytes(
-                        data=image_data,
-                        mime_type=mime_type
-                    )
-                ],
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=CrackReport,
-                    temperature=0.2
-                )
-            )
-            break
-
-        except Exception as error:
-            error_message = str(error)
-
-            temporary_error = (
-                "503" in error_message
-                or "UNAVAILABLE" in error_message
-            )
-
-            if not temporary_error or attempt == 2:
-                raise
-
-            wait_seconds = 5 * (2 ** attempt)
-
-            print(
-                f"Gemini temporarily unavailable. "
-                f"Retrying in {wait_seconds} seconds..."
-            )
-
-            time.sleep(wait_seconds)
-
-    if not response or not response.text:
-        raise ValueError("Gemini returned an empty response.")
-
-    return CrackReport.model_validate_json(response.text)
+    return generate_multimodal_structured_response(
+        prompt=prompt,
+        response_schema=CrackReport,
+        feature_id="structural_crack_analysis",
+        image_data=image_data,
+        mime_type=mime_type
+    )
 
 
-# --------------------------------------------------
 # CONSTRUCTION PROJECT PLANNING
 # --------------------------------------------------
 
